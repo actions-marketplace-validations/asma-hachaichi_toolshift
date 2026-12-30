@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- One action for both workflows, `asma-hachaichi/toolshift@<version>`, ready for the GitHub
+  Marketplace. It runs `action/snapshot` or `action/evaluate` depending on the workflow, and
+  stops before running a pull request's code if that job was given a model key. Workflows that
+  use the two actions directly need no change.
+
 ## 0.4.2
 
 - The Action's status no longer says "See the toolshift comment" when no questions were run and

@@ -1,0 +1,69 @@
+# The action the GitHub Marketplace lists. It holds no logic of its own: it hands over to
+# action/snapshot or action/evaluate, depending on which of the two workflows called it.
+name: toolshift for MCP
+description: See whether a pull request changes which MCP tools a model picks. Needs two workflow files; see the README.
+branding:
+  icon: git-pull-request
+  color: purple
+
+inputs:
+  config:
+    description: The toolshift suite file, relative to the repository root.
+    default: toolshift.yaml
+  install:
+    description: >-
+      For the pull request workflow. Shell command that installs the server, such as
+      `pip install -e .`. Leave empty when the suite's server command needs no install.
+    default: ""
+  anthropic-api-key:
+    description: For the evaluate workflow only. Claude API key. Used when set.
+    default: ""
+  claude-code-oauth-token:
+    description: >-
+      For the evaluate workflow only. Token from `claude setup-token`, to run headless Claude
+      Code on your Claude plan. Used when no API key is set.
+    default: ""
+  fail-on:
+    description: >-
+      For the evaluate workflow. never (advisory), regression (a real drop), or any-change
+      (anything flagged).
+    default: never
+  max-runs:
+    description: For the evaluate workflow. Refuse to plan more model runs than this.
+    default: "400"
+  python-version:
+    description: Python for toolshift and the server.
+    default: "3.12"
+
+runs:
+  using: composite
+  steps:
+    # Keep this first. The next step runs the pull request's code, which could read a key
+    # anywhere in its job, so a job that was given one must stop before that.
+    - name: Refuse a model key in a job that runs a pull request's code
+      if: >-
+        github.event_name != 'workflow_run' &&
+        (inputs.anthropic-api-key != '' || inputs.claude-code-oauth-token != '' ||
+        env.ANTHROPIC_API_KEY != '' || env.CLAUDE_CODE_OAUTH_TOKEN != '')
+      shell: bash
+      run: |
+        echo "::error::This job runs the pull request's code, so it must not hold a model key. Give the key only to the toolshift evaluate workflow: https://github.com/asma-hachaichi/toolshift#from-the-github-marketplace"
+        exit 1
+
+    # `$/` is this repository, at the version the caller asked for.
+    - if: github.event_name != 'workflow_run'
+      uses: $/action/snapshot
+      with:
+        config: ${{ inputs.config }}
+        install: ${{ inputs.install }}
+        python-version: ${{ inputs.python-version }}
+
+    - if: github.event_name == 'workflow_run'
+      uses: $/action/evaluate
+      with:
+        config: ${{ inputs.config }}
+        anthropic-api-key: ${{ inputs.anthropic-api-key }}
+        claude-code-oauth-token: ${{ inputs.claude-code-oauth-token }}
+        fail-on: ${{ inputs.fail-on }}
+        max-runs: ${{ inputs.max-runs }}
+        python-version: ${{ inputs.python-version }}

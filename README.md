@@ -149,6 +149,9 @@ Setup:
 3. Add one repository secret: `ANTHROPIC_API_KEY`, or `CLAUDE_CODE_OAUTH_TOKEN` from
    `claude setup-token` to run on your Claude plan instead.
 
+Came here from the Marketplace? Take the two files from
+[that section](https://github.com/asma-hachaichi/toolshift#from-the-github-marketplace) instead.
+
 What to expect:
 
 - **Your suite is always the default branch's.** A pull request that edits `toolshift.yaml`
@@ -166,6 +169,72 @@ What to expect:
   your credential or change what later pull requests are compared with.
 - Tool names and descriptions from the pull request are escaped in the comment, so a
   description cannot fake a passing table.
+
+### From the GitHub Marketplace
+
+The Marketplace gives you one step to paste, but toolshift needs **two workflow files**, so that
+the job that runs a pull request's code never holds your model key. Both use the same action. It
+picks its half from the event that started it, and stops if the pull request job was given a key.
+
+Follow steps 1 and 3 of the setup above, and for step 2 add these two files. Replace `VERSION`
+with the version the Marketplace page shows.
+
+`.github/workflows/toolshift.yml`:
+
+```yaml
+name: toolshift
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: asma-hachaichi/toolshift@VERSION
+        with:
+          config: toolshift.yaml
+          install: pip install -e .   # whatever makes your suite's server command work
+          # No key here: this job runs the pull request's code.
+```
+
+`.github/workflows/toolshift-evaluate.yml`:
+
+```yaml
+name: toolshift evaluate
+
+on:
+  workflow_run:
+    workflows: [toolshift]   # the name of the workflow above
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: toolshift-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+jobs:
+  evaluate:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: asma-hachaichi/toolshift@VERSION
+        with:
+          config: toolshift.yaml
+          # One of these two repository secrets:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}   # from `claude setup-token`
+          fail-on: never   # or regression, or any-change
+```
 
 ## The suite file
 
