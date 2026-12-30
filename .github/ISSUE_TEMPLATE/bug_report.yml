@@ -1,0 +1,42 @@
+name: Bug report
+description: Something crashed, or a verdict looks wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Please remove API keys, tokens and private prompts before you paste anything. For a
+        security problem, leave the details out and ask for a private way to send them.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the command you ran and its output, or a link to the workflow run.
+    validations:
+      required: true
+  - type: textarea
+    id: repeat
+    attributes:
+      label: How can we repeat it?
+      description: >-
+        The smallest suite file and tool change that show it. If a verdict looks wrong, paste
+        the whole report, including its last line (model, effort, runs).
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you run it?
+      options:
+        - Command line, --backend api
+        - Command line, --backend claude-code
+        - GitHub Action
+        - A command that calls no model (snapshot, diff, check, record)
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: "`toolshift --version`, `python --version` and your operating system."
+      placeholder: toolshift 0.4.2, Python 3.12, Ubuntu 24.04
+    validations:
+      required: true
