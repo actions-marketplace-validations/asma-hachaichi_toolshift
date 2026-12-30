@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - One action for both workflows, `asma-hachaichi/toolshift@<version>`, ready for the GitHub
   Marketplace. It runs `action/snapshot` or `action/evaluate` depending on the workflow, and
