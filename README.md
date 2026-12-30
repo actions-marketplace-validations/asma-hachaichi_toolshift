@@ -12,7 +12,7 @@ tells you which tools now get picked more or less often, with a margin of error.
 *A real toolshift comment. The pull request only added "Deprecated: use describe_column instead."
 to one tool's description.*
 
-> Status: v0.4: the command-line tool, a GitHub Action that comments on pull requests, and a
+> Status: v0.5: the command-line tool, a GitHub Action that comments on pull requests, and a
 > skill that drafts the test cases.
 
 ## What it catches
