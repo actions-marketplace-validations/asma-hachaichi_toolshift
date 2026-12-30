@@ -7,6 +7,11 @@ can quietly change what the model does, while the code compiles and the tests pa
 runs the same prompts against your server's tools on the main branch and on your change, and
 tells you which tools now get picked more or less often, with a margin of error.
 
+[![A toolshift comment on a pull request: Claude picked find_outliers 5 times out of 5 on main and 0 out of 5 with this change. Verdict: Changed.](https://raw.githubusercontent.com/asma-hachaichi/toolshift/main/docs/pr-comment.png)](https://github.com/asma-hachaichi/datalint-mcp/pull/10#issuecomment-7950170657)
+
+*A real toolshift comment. The pull request only added "Deprecated: use describe_column instead."
+to one tool's description.*
+
 > Status: v0.4: the command-line tool, a GitHub Action that comments on pull requests, and a
 > skill that drafts the test cases.
 
@@ -28,7 +33,7 @@ tool's name already says it all, the same kind of edit often changes little.
 that audits data files, runs toolshift on every pull request. To test it, we marked its
 `find_outliers` tool as deprecated on purpose. Every unit test passed, but asked "Are there any
 suspicious order amounts?", Claude went from picking the right tool 5 times out of 5 to never.
-[See the comment toolshift left](https://github.com/asma-hachaichi/datalint-mcp/pull/10#issuecomment-7950170657).
+The picture at the top is [the comment toolshift left](https://github.com/asma-hachaichi/datalint-mcp/pull/10#issuecomment-7950170657).
 
 ## How it works
 
@@ -197,6 +202,9 @@ duplicates" matches `find_duplicates` by name and proves nothing. See
 python -m pip install -e ".[dev]"
 python -m pytest -q
 ```
+
+[CONTRIBUTING.md](https://github.com/asma-hachaichi/toolshift/blob/main/CONTRIBUTING.md) says how
+the code is laid out and what a pull request needs.
 
 ## Author
 
