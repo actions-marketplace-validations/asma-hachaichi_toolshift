@@ -30,7 +30,7 @@ own API credit or Claude plan; they print how many runs they plan before they st
 | `src/toolshift/snapshot.py`, `diff.py` | Save a server's tools, compare two saves |
 | `src/toolshift/runner.py`, `claude_code.py` | The two ways to call the model |
 | `src/toolshift/stats.py`, `report.py` | The verdicts, and the report a reviewer reads |
-| `action/` | The two halves of the GitHub Action |
+| `action.yml`, `action/` | The GitHub Action: the one to list, and its two halves |
 | `skills/toolshift-cases/` | The skill that drafts test cases |
 
 ## Pull requests
@@ -52,6 +52,8 @@ hold the key that calls the model.** Please keep it that way:
 - `action/snapshot` runs the pull request's code, so it takes no secret.
 - `action/evaluate` holds the key, so it never checks out or runs the pull request's code, and
   it treats the files it downloads as untrusted.
+- `action.yml` at the top is what the GitHub Marketplace lists. It calls one of the two, and its
+  first step refuses a model key on a pull request. Give it any new input the two actions get.
 
 On your pull request, GitHub runs `action/snapshot` as you changed it but `action/evaluate` as it
 is on `main`. A change to `action/evaluate` is therefore not tried out until it is merged, so
